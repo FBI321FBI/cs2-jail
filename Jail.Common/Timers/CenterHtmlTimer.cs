@@ -3,6 +3,7 @@ using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Menu;
 using CounterStrikeSharp.API.Modules.Timers;
 using Jail.Common.Extensions;
+using System.Timers;
 using Timer = CounterStrikeSharp.API.Modules.Timers.Timer;
 
 namespace Jail.Common.Timers;
@@ -32,7 +33,7 @@ public class CenterHtmlTimer : CenterHtmlMenu
 		int totalSeconds,
 		BasePlugin plugin,
 		Action? onComplete = null,
-		string templateString = "{0}") : base(totalSeconds.ToString(), plugin)
+		string templateString = "[time]") : base(totalSeconds.ToString(), plugin)
 	{
 		_plugin = plugin ?? throw new ArgumentNullException(nameof(plugin));
 		_totalSeconds = totalSeconds;
@@ -73,7 +74,7 @@ public class CenterHtmlTimer : CenterHtmlMenu
 		if (_timer != null) return;
 
 		_remainingSeconds = _totalSeconds;
-		Title = string.Format(_templateString, _remainingSeconds);
+		Title = _templateString.Replace("[time]", _remainingSeconds.ToString());
 
 		_timer = _plugin.AddTimer(1, () =>
 		{
@@ -85,7 +86,7 @@ public class CenterHtmlTimer : CenterHtmlMenu
 				return;
 			}
 
-			Title = _remainingSeconds.ToString();
+			Title = _templateString.Replace("[time]", _remainingSeconds.ToString());
 		}, TimerFlags.REPEAT);
 	}
 

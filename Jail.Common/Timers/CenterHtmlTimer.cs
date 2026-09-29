@@ -18,6 +18,7 @@ public class CenterHtmlTimer : CenterHtmlMenu
 	private int _remainingSeconds;
 	private BasePlugin _plugin;
 	private Action? _onComplete;
+	private string _templateString;
 
 	/// <summary>
 	/// Инициализирует экземпляр <see cref="CenterHtmlTimer"/>.
@@ -25,15 +26,18 @@ public class CenterHtmlTimer : CenterHtmlMenu
 	/// <param name="totalSeconds">Кол-во секунд до окончания.</param>
 	/// <param name="plugin"><see cref="BasePlugin"/>.</param>
 	/// <param name="onComplete">Действие после окончания.</param>
+	/// <param name="templateString">Шаблон строки с таймером, где {0} значение таймера.</param>
 	/// <exception cref="ArgumentNullException"></exception>
 	public CenterHtmlTimer(
 		int totalSeconds,
 		BasePlugin plugin,
-		Action? onComplete = null) : base(totalSeconds.ToString(), plugin)
+		Action? onComplete = null,
+		string templateString = "{0}") : base(totalSeconds.ToString(), plugin)
 	{
 		_plugin = plugin ?? throw new ArgumentNullException(nameof(plugin));
 		_totalSeconds = totalSeconds;
 		_onComplete = onComplete;
+		_templateString = templateString;
 
 		ExitButton = false;
 	}
@@ -69,7 +73,7 @@ public class CenterHtmlTimer : CenterHtmlMenu
 		if (_timer != null) return;
 
 		_remainingSeconds = _totalSeconds;
-		Title = _remainingSeconds.ToString();
+		Title = string.Format(_templateString, _remainingSeconds);
 
 		_timer = _plugin.AddTimer(1, () =>
 		{

@@ -25,7 +25,7 @@ public abstract class ListenerHandlerBase<TDelegate> where TDelegate : Delegate
 
 	#region Public
 	/// <summary>
-	/// Метод выполения обработчика.
+	/// Метод выполнения обработчика.
 	/// </summary>
 	/// <param name="args">Аргументы слушателя.</param>
 	public void Execute(params object[] args)

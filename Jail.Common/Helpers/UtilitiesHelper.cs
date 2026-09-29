@@ -44,4 +44,10 @@ public static class UtilitiesHelper
 	/// </summary>
 	public static List<CCSPlayerController> GetDeadCTPlayers()
 		=> GetDeadPlayers().Where(x => x.Team == CsTeam.CounterTerrorist).ToList();
+
+	/// <summary>
+	/// Возвращает <see cref="CCSGameRulesProxy"/>.
+	/// </summary>
+	public static CCSGameRulesProxy? GetGameRulesProxy()
+		=> Utilities.FindAllEntitiesByDesignerName<CCSGameRulesProxy>("cs_gamerules").FirstOrDefault();
 }

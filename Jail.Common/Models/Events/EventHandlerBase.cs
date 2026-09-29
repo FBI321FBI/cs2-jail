@@ -13,12 +13,16 @@ public abstract class EventHandlerBase<T> where T : GameEvent
 	/// <summary>
 	/// Представляет контекст дополнительного действия.
 	/// </summary>
-	/// <param name="Action">Действие.</param>
+	/// <param name="OriginalAction">Действие.</param>
 	/// <param name="HookMode"><see cref="HookMode"/>.</param>
-	private record AdditionalActionContext(Action<T, GameEventInfo> Action, HookMode HookMode);
+	private record AdditionalActionContext(
+		Action<T, GameEventInfo> OriginalAction,
+		Action<T, GameEventInfo> WrappedAction,
+		HookMode HookMode);
 	#endregion
 
 	private Dictionary<Guid, AdditionalActionContext> _actions;
+	private readonly object _lock = new();
 	#endregion
 
 	protected EventHandlerBase()
@@ -27,25 +31,29 @@ public abstract class EventHandlerBase<T> where T : GameEvent
 	}
 
 	/// <summary>
-	/// Метод выполения обработчика.
+	/// Метод выполнения обработчика.
 	/// </summary>
 	/// <param name="event">Событие.</param>
 	/// <param name="info"><see cref="GameEventInfo"/>.</param>
 	public void Execute(T @event, GameEventInfo info)
 	{
-		var actionsPre = _actions.Values.Where(x => x.HookMode == HookMode.Pre);
-		var actionsPost = _actions.Values.Where(x => x.HookMode == HookMode.Post);
+		List<AdditionalActionContext> actionsSnapshot;
 
-		foreach(var actionPre in actionsPre)
+		lock (_lock)
 		{
-			actionPre.Action(@event, info);
+			actionsSnapshot = _actions.Values.ToList();
+		}
+
+		foreach (var actionPre in actionsSnapshot.Where(x => x.HookMode == HookMode.Pre))
+		{
+			actionPre.WrappedAction(@event, info);
 		}
 
 		Handle(@event, info);
 
-		foreach (var actionPost in actionsPost)
+		foreach (var actionPost in actionsSnapshot.Where(x => x.HookMode == HookMode.Post))
 		{
-			actionPost.Action(@event, info);
+			actionPost.WrappedAction(@event, info);
 		}
 	}
 
@@ -64,13 +72,14 @@ public abstract class EventHandlerBase<T> where T : GameEvent
 		HookMode conditionDeleteMode = HookMode.Post)
 	{
 		var id = Guid.NewGuid();
+
 		Action<T, GameEventInfo> actionWrap = (@event, info) =>
 		{
 			if (conditionDeleteMode == HookMode.Pre)
 			{
 				if (conditionDelete())
 				{
-					_actions.Remove(id);
+					RemoveActionById(id);
 				}
 				else
 				{
@@ -82,13 +91,17 @@ public abstract class EventHandlerBase<T> where T : GameEvent
 				action(@event, info);
 				if (conditionDelete())
 				{
-					_actions.Remove(id);
+					RemoveActionById(id);
 				}
 			}
 		};
 
-		var actionContext = new AdditionalActionContext(actionWrap, actionMode);
-		_actions.Add(id, actionContext);
+		var actionContext = new AdditionalActionContext(action, actionWrap, actionMode);
+
+		lock (_lock)
+		{
+			_actions.Add(id, actionContext);
+		}
 	}
 
 	/// <summary>
@@ -97,8 +110,22 @@ public abstract class EventHandlerBase<T> where T : GameEvent
 	/// <param name="action">Действие.</param>
 	public void RemoveAdditionalEventAction(Action<T, GameEventInfo> action)
 	{
-		var actionIdForRemove = _actions.SingleOrDefault(x => x.Value.Action == action).Key;
-		_actions.Remove(actionIdForRemove);
+		lock (_lock)
+		{
+			var targetPair = _actions.FirstOrDefault(x => x.Value.OriginalAction == action);
+			if (!targetPair.Key.Equals(Guid.Empty))
+			{
+				_actions.Remove(targetPair.Key);
+			}
+		}
+	}
+
+	private void RemoveActionById(Guid id)
+	{
+		lock (_lock)
+		{
+			_actions.Remove(id);
+		}
 	}
 
 	/// <summary>

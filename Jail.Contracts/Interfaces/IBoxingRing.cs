@@ -40,7 +40,7 @@ public interface IBoxingRing
 	void DisableRing();
 
 	/// <summary>
-	/// Велючает ринг.
+	/// Выключает ринг.
 	/// </summary>
 	void EnableRing();
 }

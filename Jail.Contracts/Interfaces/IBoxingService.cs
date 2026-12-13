@@ -23,7 +23,7 @@ public interface IBoxingService
 	void EnableBoxingForAllT();
 
 	/// <summary>
-	/// Включает бокс для игрков в списке.
+	/// Включает бокс для игроков в списке.
 	/// </summary>
 	/// <param name="players">Участник.</param>
 	void EnableBoxingForPlayers(IEnumerable<CCSPlayerController> players);

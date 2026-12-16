@@ -20,6 +20,11 @@ public interface ILastRequestService
 		LastRequestType lastRequestType);
 
 	/// <summary>
+	/// Остановить все LR.
+	/// </summary>
+	void FinishAll();
+
+	/// <summary>
 	/// Проверка условий для игрового дня.
 	/// </summary>
 	/// <returns></returns>

@@ -6,6 +6,11 @@ namespace Jail.Contracts.Interfaces;
 public interface ILastRequest
 {
 	/// <summary>
+	/// Название последнего желания.
+	/// </summary>
+	string Name { get; }
+
+	/// <summary>
 	/// Событие о завершении последнего желания.
 	/// </summary>
 	event Action<ILastRequest>? Completed;

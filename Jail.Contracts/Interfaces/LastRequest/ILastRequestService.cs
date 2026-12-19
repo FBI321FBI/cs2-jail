@@ -14,7 +14,7 @@ public interface ILastRequestService
 	/// <param name="prisoner">Заключённый.</param>
 	/// <param name="guard">Охранник.</param>
 	/// <param name="lastRequestType">Последнее желание.</param>
-	void StartLastRequest(
+	ILastRequest StartLastRequest(
 		CCSPlayerController prisoner,
 		CCSPlayerController guard,
 		LastRequestType lastRequestType);
@@ -27,6 +27,8 @@ public interface ILastRequestService
 	/// <summary>
 	/// Проверка условий для игрового дня.
 	/// </summary>
-	/// <returns></returns>
-	bool CheckLastRequestCondition();
+	/// <returns>true, если условия положительные, false иначе.</returns>
+	bool CanActivateLastRequest();
+
+	bool TryActivateLastRequest();
 }
